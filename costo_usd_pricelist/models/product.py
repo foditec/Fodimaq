@@ -15,6 +15,13 @@ class ProductTemplate(models.Model):
              'Puede usarse como base en las reglas de listas de precios.',
     )
 
+    proveedor_id = fields.Many2one(
+        'res.partner',
+        string='Proveedor',
+        domain="[('category_id.name', 'ilike', 'proveedor')]",
+        help='Proveedor del producto. Solo muestra contactos con la etiqueta "Proveedores".',
+    )
+
     def _compute_usd_currency_id(self):
         usd = self.env.ref('base.USD')
         for rec in self:

@@ -14,6 +14,9 @@
                            widget="monetary"
                            options="{'currency_field': 'usd_currency_id', 'field_digits': True}"/>
                 </div>
+                <field name="proveedor_id"
+                       options="{'no_create': True}"
+                       invisible="type == 'combo'"/>
             </xpath>
         </field>
     </record>
