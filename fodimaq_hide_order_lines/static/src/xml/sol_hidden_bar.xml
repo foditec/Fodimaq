@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="fodimaq_hide_order_lines.SolHiddenBar">
+        <div t-if="hiddenCount"
+             class="o_sol_hide_bar alert alert-warning d-flex align-items-center gap-3 px-3 py-1 mb-2 small">
+            <span><i class="fa fa-eye-slash me-1"/><t t-esc="hiddenCount"/> línea(s) oculta(s)</span>
+            <button type="button" class="btn btn-link btn-sm p-0" t-on-click="toggle">
+                <t t-if="store.showHidden">Volver a ocultar</t>
+                <t t-else="">Mostrar ocultas</t>
+            </button>
+            <button type="button" class="btn btn-link btn-sm p-0" t-on-click="unhideAll">
+                Desocultar todas
+            </button>
+        </div>
+    </t>
+</templates>
