@@ -1,0 +1,12 @@
+.o_list_renderer {
+    .o_data_row.o_sol_hidden {
+        display: none;
+    }
+    .o_data_row.o_sol_hidden_shown {
+        opacity: 0.45;
+    }
+    .o_sol_hide_bar {
+        position: sticky;
+        left: 0;
+    }
+}

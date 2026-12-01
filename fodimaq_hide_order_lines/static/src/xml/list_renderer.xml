@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
+        <xpath expr="//table" position="before">
+            <div t-if="solHideEnabled and solHiddenCount"
+                 class="o_sol_hide_bar d-flex align-items-center gap-3 px-2 py-1 small">
+                <span><i class="fa fa-eye-slash me-1"/><t t-esc="solHiddenCount"/> línea(s) oculta(s)</span>
+                <button type="button" class="btn btn-link btn-sm p-0" t-on-click="toggleSolShowHidden">
+                    <t t-if="solHide.showHidden">Volver a ocultar</t>
+                    <t t-else="">Mostrar ocultas</t>
+                </button>
+                <button type="button" class="btn btn-link btn-sm p-0" t-on-click="solUnhideAll">
+                    Desocultar todas
+                </button>
+            </div>
+        </xpath>
+    </t>
+</templates>
