@@ -1,0 +1,16 @@
+// Encabezado fijo para las líneas de la orden (Ventas, Suscripciones, Alquiler).
+// La tabla pasa a tener su propio scroll vertical con altura máxima,
+// y la fila de títulos queda fija arriba dentro de ese recuadro.
+
+.o_form_view .o_field_widget[name="order_line"] .o_list_renderer {
+    max-height: 65vh;   // ajustar a gusto (ej: 55vh, 70vh, 600px)
+    overflow-y: auto;
+
+    .o_list_table > thead > tr > th {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background-color: $o-view-background-color; // respeta modo claro/oscuro
+        box-shadow: inset 0 -1px 0 $border-color;    // línea inferior visible al pegarse
+    }
+}
