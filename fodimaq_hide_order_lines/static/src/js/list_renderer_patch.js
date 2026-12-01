@@ -2,36 +2,17 @@
 import { patch } from "@web/core/utils/patch";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { useState } from "@odoo/owl";
+import { solHideStore } from "./sol_hidden_bar";
 
 patch(ListRenderer.prototype, {
     setup() {
         super.setup(...arguments);
-        this.solHide = useState({ showHidden: false });
+        this.solHide = useState(solHideStore);
     },
 
     get solHideEnabled() {
         const list = this.props.list;
         return list?.resModel === "sale.order.line" && !!list.fields?.hidden_in_form;
-    },
-
-    get solHiddenCount() {
-        if (!this.solHideEnabled) {
-            return 0;
-        }
-        return this.props.list.records.filter((r) => r.data.hidden_in_form).length;
-    },
-
-    toggleSolShowHidden() {
-        this.solHide.showHidden = !this.solHide.showHidden;
-    },
-
-    async solUnhideAll() {
-        for (const record of this.props.list.records) {
-            if (record.data.hidden_in_form) {
-                await record.update({ hidden_in_form: false });
-            }
-        }
-        this.solHide.showHidden = false;
     },
 
     getRowClass(record) {

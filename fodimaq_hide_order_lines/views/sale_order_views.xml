@@ -6,6 +6,9 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']" position="before">
+                <field name="hidden_line_count" widget="sol_hidden_bar" nolabel="1"/>
+            </xpath>
             <xpath expr="//field[@name='order_line']/list/field[@name='sequence']" position="after">
                 <field name="hidden_in_form" widget="boolean_toggle" optional="show"/>
             </xpath>
