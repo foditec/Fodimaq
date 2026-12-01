@@ -1,7 +1,7 @@
 {
-    "name": "Quitar período de alquiler de la descripción",
-    "summary": "Quita 'del ... al ...' de la descripción de las líneas alquiladas, nuevas y existentes",
-    "version": "19.0.1.1.0",
+    "name": "Quitar períodos de alquiler y suscripción de las descripciones",
+    "summary": "Quita los períodos de alquiler y de suscripción de las descripciones de órdenes y facturas",
+    "version": "19.0.1.2.0",
     "category": "Sales",
     "author": "FODIMAQ S.R.L.",
     "license": "LGPL-3",
