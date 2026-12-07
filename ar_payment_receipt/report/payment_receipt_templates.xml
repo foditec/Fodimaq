@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_payment_receipt_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=lang)"/>
+            <t t-set="partner" t-value="o._get_report_partner_data()"/>
+            <t t-set="ccy" t-value="o.currency_id"/>
+            <t t-set="company_ccy" t-value="o.company_id.currency_id"/>
+            <t t-set="invoices" t-value="o._get_report_invoice_lines()"/>
+            <t t-set="pay_lines" t-value="o._get_report_payment_lines()"/>
+            <t t-set="withholdings" t-value="o._get_report_withholding_lines()"/>
+            <t t-set="others" t-value="o._get_report_other_lines()"/>
+            <div class="page">
+                <div class="row mb-3">
+                    <div class="col-7">
+                        <h3 class="mb-0"><span t-out="o._get_report_title()"/></h3>
+                        <div class="text-muted small">Documento no válido como factura</div>
+                    </div>
+                    <div class="col-5 text-end">
+                        <div><strong>N°: </strong><span t-field="o.name"/></div>
+                        <div><strong>Fecha: </strong><span t-field="o.date"/></div>
+                        <div t-if="o.state == 'cancel'" class="text-danger fw-bold">ANULADO</div>
+                    </div>
+                </div>
+
+                <div class="border p-2 mb-3">
+                    <div class="row">
+                        <div class="col-7">
+                            <strong t-out="'Recibimos de:' if o.payment_type == 'inbound' else 'Pagamos a:'"/>
+                            <span t-out="partner['name']"/>
+                            <div t-if="partner['address']" class="small" t-out="partner['address']"/>
+                        </div>
+                        <div class="col-5">
+                            <div t-if="partner['vat']">
+                                <strong t-out="partner['id_type'] or 'CUIT'"/>: <span t-out="partner['vat']"/>
+                            </div>
+                            <div t-if="partner['responsibility']">
+                                <strong>Cond. IVA: </strong><span t-out="partner['responsibility']"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p>
+                    La suma de <strong t-out="o.amount_total"
+                        t-options="{'widget': 'monetary', 'display_currency': ccy}"/>
+                    <t t-set="words" t-value="o._get_amount_in_words()"/>
+                    <span t-if="words">(<span t-out="words"/>)</span>
+                    en concepto de cancelación de los comprobantes que se detallan.
+                </p>
+
+                <!-- Comprobantes cancelados -->
+                <h6 class="mt-3"><strong>Comprobantes cancelados</strong></h6>
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Comprobante</th>
+                            <th>Fecha</th>
+                            <th class="text-end">Importe</th>
+                            <th class="text-end">Imputado</th>
+                            <th class="text-end">Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="invoices" t-as="inv">
+                            <td><span t-out="inv['name']"/></td>
+                            <td><span t-out="inv['date']" t-options="{'widget': 'date'}"/></td>
+                            <td class="text-end"><span t-out="inv['amount_total']"
+                                t-options="{'widget': 'monetary', 'display_currency': company_ccy}"/></td>
+                            <td class="text-end">
+                                <span t-if="inv['applied'] is not None" t-out="inv['applied']"
+                                      t-options="{'widget': 'monetary', 'display_currency': company_ccy}"/>
+                                <span t-else="">-</span>
+                            </td>
+                            <td class="text-end"><span t-out="inv['residual']"
+                                t-options="{'widget': 'monetary', 'display_currency': company_ccy}"/></td>
+                        </tr>
+                        <tr t-if="not invoices">
+                            <td colspan="5" class="text-muted">Pago a cuenta (sin comprobantes imputados)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Medios de pago -->
+                <h6 class="mt-3"><strong>Medios de pago</strong></h6>
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Medio</th>
+                            <th>Detalle</th>
+                            <th>Fecha</th>
+                            <th class="text-end">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="pay_lines" t-as="pl">
+                            <tr>
+                                <td><span t-out="pl['label']"/></td>
+                                <td>
+                                    <span t-out="pl['reference']"/>
+                                    <span t-if="pl['memo']"> - <span t-out="pl['memo']"/></span>
+                                </td>
+                                <td><span t-out="pl['date']" t-options="{'widget': 'date'}"/></td>
+                                <td class="text-end"><span t-out="pl['amount']"
+                                    t-options="{'widget': 'monetary', 'display_currency': ccy}"/></td>
+                            </tr>
+                            <tr t-foreach="pl['checks']" t-as="chk" class="small">
+                                <td/>
+                                <td>
+                                    Cheque N° <span t-out="chk['number']"/>
+                                    <span t-if="chk['bank']"> - <span t-out="chk['bank']"/></span>
+                                </td>
+                                <td>
+                                    <t t-if="chk['date']">Vto. <span t-out="chk['date']" t-options="{'widget': 'date'}"/></t>
+                                </td>
+                                <td class="text-end"><span t-out="chk['amount']"
+                                    t-options="{'widget': 'monetary', 'display_currency': ccy}"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <!-- Retenciones -->
+                <t t-if="withholdings">
+                    <h6 class="mt-3"><strong>Retenciones</strong></h6>
+                    <table class="table table-sm o_main_table">
+                        <thead>
+                            <tr>
+                                <th>Impuesto</th>
+                                <th>N° certificado</th>
+                                <th class="text-end">Base imponible</th>
+                                <th class="text-end">Importe</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="withholdings" t-as="wh">
+                                <td><span t-out="wh['tax']"/></td>
+                                <td><span t-out="wh['number']"/></td>
+                                <td class="text-end"><span t-out="wh['base']"
+                                    t-options="{'widget': 'monetary', 'display_currency': company_ccy}"/></td>
+                                <td class="text-end"><span t-out="wh['amount']"
+                                    t-options="{'widget': 'monetary', 'display_currency': ccy}"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <!-- Otros ajustes -->
+                <t t-if="others">
+                    <h6 class="mt-3"><strong>Otros conceptos</strong></h6>
+                    <table class="table table-sm o_main_table">
+                        <tbody>
+                            <tr t-foreach="others" t-as="oth">
+                                <td><span t-out="oth['name']"/></td>
+                                <td class="text-end"><span t-out="oth['amount']"
+                                    t-options="{'widget': 'monetary', 'display_currency': ccy}"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <!-- Totales -->
+                <div class="row justify-content-end mt-2">
+                    <div class="col-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Total medios de pago</td>
+                                <td class="text-end"><span t-field="o.amount_net"/></td>
+                            </tr>
+                            <tr t-if="o.amount_withholding">
+                                <td>Total retenciones</td>
+                                <td class="text-end"><span t-field="o.amount_withholding"/></td>
+                            </tr>
+                            <tr t-if="o.amount_other">
+                                <td>Otros conceptos</td>
+                                <td class="text-end"><span t-field="o.amount_other"/></td>
+                            </tr>
+                            <tr class="border-top border-dark">
+                                <td><strong>Total cancelado</strong></td>
+                                <td class="text-end"><strong t-field="o.amount_total"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <p t-if="o.narration" class="mt-2" t-field="o.narration"/>
+
+                <div class="row mt-5" style="page-break-inside: avoid;">
+                    <div class="col-6 offset-6 text-center">
+                        <div style="border-top: 1px solid #000; margin-top: 60px;">Firma y aclaración</div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_payment_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lang" t-value="o.partner_id.lang or o.env.lang"/>
+                <t t-call="ar_payment_receipt.report_payment_receipt_document" t-lang="lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>
