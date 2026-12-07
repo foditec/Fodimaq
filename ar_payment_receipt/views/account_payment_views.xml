@@ -33,6 +33,9 @@
         <field name="model">account.payment</field>
         <field name="inherit_id" ref="account.view_account_payment_tree"/>
         <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="receipt_invoice_ref" optional="show"/>
+            </field>
             <field name="state" position="before">
                 <field name="payment_receipt_id" optional="show"/>
             </field>
@@ -45,6 +48,7 @@
         <field name="inherit_id" ref="account.view_account_payment_search"/>
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
+                <field name="receipt_invoice_ref" string="Factura"/>
                 <separator/>
                 <filter name="without_receipt" string="Sin recibo"
                         domain="['|', ('payment_receipt_ids', '=', False), ('payment_receipt_ids.state', '=', 'cancel')]"/>

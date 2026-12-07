@@ -23,6 +23,25 @@ class AccountPayment(models.Model):
         compute="_compute_payment_receipt_id",
     )
 
+    receipt_invoice_ref = fields.Char(
+        string="Factura",
+        compute="_compute_receipt_invoice_ref",
+        search="_search_receipt_invoice_ref",
+    )
+
+    @api.depends("invoice_ids")
+    def _compute_receipt_invoice_ref(self):
+        for pay in self:
+            moves = pay.invoice_ids | pay.reconciled_invoice_ids | pay.reconciled_bill_ids
+            pay.receipt_invoice_ref = ", ".join(
+                sorted(n for n in moves.mapped("name") if n and n != "/")
+            )
+
+    def _search_receipt_invoice_ref(self, operator, value):
+        if operator not in ("ilike", "=", "=ilike", "like"):
+            return NotImplemented
+        return [("invoice_ids.name", operator, value)]
+
     @api.depends("payment_receipt_ids.state")
     def _compute_payment_receipt_id(self):
         for pay in self:

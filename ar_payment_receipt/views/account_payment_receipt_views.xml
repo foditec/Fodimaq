@@ -70,6 +70,7 @@
                                 <list>
                                     <field name="date"/>
                                     <field name="name"/>
+                                    <field name="receipt_invoice_ref"/>
                                     <field name="journal_id"/>
                                     <field name="payment_method_line_id"/>
                                     <field name="memo" optional="show"/>
