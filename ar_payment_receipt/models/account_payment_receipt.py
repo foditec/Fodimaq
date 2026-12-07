@@ -71,6 +71,19 @@ class AccountPaymentReceipt(models.Model):
         string="Total cancelado", compute="_compute_amounts", store=True
     )
     narration = fields.Text(string="Observaciones")
+    withholding_line_ids = fields.Many2many(
+        "account.move.line",
+        string="Detalle de retenciones",
+        compute="_compute_withholding_line_ids",
+    )
+
+    @api.depends("payment_ids", "payment_ids.move_id.line_ids")
+    def _compute_withholding_line_ids(self):
+        for rec in self:
+            lines = self.env["account.move.line"]
+            for pay in rec.payment_ids:
+                lines |= pay._receipt_withholding_lines()
+            rec.withholding_line_ids = lines
 
     # ------------------------------------------------------------------
     # Cálculos

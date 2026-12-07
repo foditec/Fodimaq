@@ -2,7 +2,7 @@
     "name": "Recibos de cobro con múltiples medios de pago (Argentina)",
     "summary": "Agrupa varios pagos (transferencia, cheques/e-cheq, efectivo, "
     "retenciones) de un mismo cliente en un único recibo numerado e imprimible.",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Accounting/Localizations",
     "license": "LGPL-3",
     "author": "A medida",
@@ -11,6 +11,7 @@
         "security/ir.model.access.csv",
         "security/security.xml",
         "data/ir_sequence_data.xml",
+        "data/ir_sequence_update.xml",
         "report/payment_receipt_report.xml",
         "report/payment_receipt_templates.xml",
         "views/account_payment_receipt_views.xml",

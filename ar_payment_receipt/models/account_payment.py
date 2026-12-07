@@ -89,6 +89,14 @@ class AccountPayment(models.Model):
         )
         return liquidity, counterpart, lines - counterpart - liquidity
 
+    def _receipt_withholding_lines(self):
+        """Líneas de retención (con impuesto) del asiento del pago."""
+        self.ensure_one()
+        if not self.move_id:
+            return self.env["account.move.line"]
+        _liq, _cp, writeoff = self._receipt_split_lines()
+        return writeoff.filtered(lambda l: l.tax_line_id)
+
     def _receipt_breakdown(self):
         """Importes del pago en la moneda del pago.
 
@@ -120,12 +128,17 @@ class AccountPayment(models.Model):
             if float_is_zero(amount, precision_rounding=self.currency_id.rounding):
                 continue
             if line.tax_line_id:
+                base = abs(line.tax_base_amount)
                 res["withholdings"].append({
                     "tax": line.tax_line_id.name,
+                    "tax_description": line.tax_line_id.description or "",
                     "number": line.name if line.name != line.tax_line_id.name else "",
-                    "base": abs(line.tax_base_amount),
+                    "base": base,
+                    "rate": (abs(line.balance) / base * 100.0) if base else 0.0,
                     "amount": amount,
+                    "date": line.date,
                     "payment": self,
+                    "payment_name": self.name,
                 })
             else:
                 res["others"].append({

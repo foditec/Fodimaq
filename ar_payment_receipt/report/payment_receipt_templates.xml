@@ -122,24 +122,38 @@
 
                 <!-- Retenciones -->
                 <t t-if="withholdings">
-                    <h6 class="mt-3"><strong>Retenciones</strong></h6>
+                    <h6 class="mt-3"><strong>Detalle de retenciones</strong></h6>
                     <table class="table table-sm o_main_table">
                         <thead>
                             <tr>
-                                <th>Impuesto</th>
+                                <th>Impuesto / Régimen</th>
                                 <th>N° certificado</th>
+                                <th>Fecha</th>
+                                <th>Pago</th>
                                 <th class="text-end">Base imponible</th>
-                                <th class="text-end">Importe</th>
+                                <th class="text-end">Alícuota</th>
+                                <th class="text-end">Importe retenido</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr t-foreach="withholdings" t-as="wh">
-                                <td><span t-out="wh['tax']"/></td>
+                                <td>
+                                    <span t-out="wh['tax']"/>
+                                    <div t-if="wh['tax_description'] and wh['tax_description'] != wh['tax']"
+                                         class="small text-muted" t-out="wh['tax_description']"/>
+                                </td>
                                 <td><span t-out="wh['number']"/></td>
+                                <td><span t-out="wh['date']" t-options="{'widget': 'date'}"/></td>
+                                <td><span t-out="wh['payment_name']"/></td>
                                 <td class="text-end"><span t-out="wh['base']"
                                     t-options="{'widget': 'monetary', 'display_currency': company_ccy}"/></td>
+                                <td class="text-end"><span t-out="'%.2f' % wh['rate']"/> %</td>
                                 <td class="text-end"><span t-out="wh['amount']"
                                     t-options="{'widget': 'monetary', 'display_currency': ccy}"/></td>
+                            </tr>
+                            <tr class="border-top border-dark">
+                                <td colspan="6"><strong>Total retenciones</strong></td>
+                                <td class="text-end"><strong t-field="o.amount_withholding"/></td>
                             </tr>
                         </tbody>
                     </table>

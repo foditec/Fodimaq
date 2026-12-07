@@ -50,17 +50,17 @@
                     </div>
                     <group>
                         <group>
-                            <field name="payment_type" readonly="state != 'draft' or payment_ids"/>
-                            <field name="partner_id" readonly="state != 'draft' or payment_ids"/>
+                            <field name="payment_type" readonly="state != 'draft' or payment_ids" force_save="1"/>
+                            <field name="partner_id" readonly="state != 'draft' or payment_ids" force_save="1"/>
                             <field name="date" readonly="state != 'draft'"/>
                         </group>
                         <group>
                             <field name="company_id" groups="base.group_multi_company"
-                                   readonly="state != 'draft' or payment_ids"/>
-                            <field name="company_id" invisible="1"/>
-                            <field name="currency_id" invisible="1"/>
+                                   readonly="state != 'draft' or payment_ids" force_save="1"/>
+                            <field name="company_id" invisible="1" force_save="1"/>
+                            <field name="currency_id" invisible="1" force_save="1"/>
                             <field name="currency_id" groups="base.group_multi_currency"
-                                   readonly="state != 'draft' or payment_ids"/>
+                                   readonly="state != 'draft' or payment_ids" force_save="1"/>
                         </group>
                     </group>
                     <notebook>
@@ -85,6 +85,22 @@
                                 <field name="amount_other" invisible="not amount_other"/>
                                 <field name="amount_total" class="oe_subtotal_footer_separator"/>
                             </group>
+                        </page>
+                        <page string="Retenciones" name="withholdings" invisible="not withholding_line_ids">
+                            <field name="withholding_line_ids" readonly="1">
+                                <list create="0" delete="0" edit="0">
+                                    <field name="tax_line_id" string="Impuesto"/>
+                                    <field name="name" string="N° certificado"/>
+                                    <field name="payment_id" string="Pago"/>
+                                    <field name="date" string="Fecha"/>
+                                    <field name="company_currency_id" column_invisible="True"/>
+                                    <field name="tax_base_amount" string="Base imponible"
+                                           widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                                    <field name="receipt_withholding_rate" string="Alícuota %"/>
+                                    <field name="receipt_withholding_amount" string="Importe" sum="Total"
+                                           widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                                </list>
+                            </field>
                         </page>
                         <page string="Observaciones" name="notes">
                             <field name="narration" placeholder="Texto que se imprime al pie del recibo"/>
