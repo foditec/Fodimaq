@@ -1,0 +1,4 @@
+/* Ventana "Agregar: Pagos" del recibo: más ancha para ver todas las columnas */
+.modal-dialog:has(.o_ar_receipt_payment_select) {
+    max-width: 95vw;
+}

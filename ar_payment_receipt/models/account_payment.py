@@ -21,26 +21,49 @@ class AccountPayment(models.Model):
         "account.payment.receipt",
         string="Recibo",
         compute="_compute_payment_receipt_id",
+        search="_search_payment_receipt_id",
     )
+
+    def _search_payment_receipt_id(self, operator, value):
+        """Permite filtrar por recibo activo (no cancelado), p. ej. 'sin recibo'."""
+        if operator in ("=", "!="):
+            values = [value]
+            negate = operator == "!="
+        elif operator in ("in", "not in"):
+            values = list(value)
+            negate = operator == "not in"
+        else:
+            return NotImplemented
+        active = self.env["account.payment.receipt"].search([("state", "!=", "cancel")])
+        domains = []
+        if any(not v for v in values):
+            domains.append([("id", "not in", active.payment_ids.ids)])
+        receipt_ids = [v for v in values if v]
+        if receipt_ids:
+            domains.append([("id", "in", active.filtered(lambda r: r.id in receipt_ids).payment_ids.ids)])
+        if not domains:
+            domains = [[("id", "in", [])]]
+        domain = domains[0] if len(domains) == 1 else ["|"] + domains[0] + domains[1]
+        return ["!"] + domain if negate else domain
 
     receipt_invoice_ref = fields.Char(
         string="Factura",
         compute="_compute_receipt_invoice_ref",
-        search="_search_receipt_invoice_ref",
+        store=True,
+        index="trigram",
     )
 
-    @api.depends("invoice_ids")
+    @api.depends(
+        "invoice_ids.name",
+        "move_id.line_ids.matched_debit_ids",
+        "move_id.line_ids.matched_credit_ids",
+    )
     def _compute_receipt_invoice_ref(self):
         for pay in self:
             moves = pay.invoice_ids | pay.reconciled_invoice_ids | pay.reconciled_bill_ids
             pay.receipt_invoice_ref = ", ".join(
                 sorted(n for n in moves.mapped("name") if n and n != "/")
             )
-
-    def _search_receipt_invoice_ref(self, operator, value):
-        if operator not in ("ilike", "=", "=ilike", "like"):
-            return NotImplemented
-        return [("invoice_ids.name", operator, value)]
 
     @api.depends("payment_receipt_ids.state")
     def _compute_payment_receipt_id(self):

@@ -40,7 +40,7 @@ class AccountPaymentReceipt(models.Model):
         check_company=True,
     )
     currency_id = fields.Many2one(
-        "res.currency", required=True,
+        "res.currency", string="Moneda", required=True,
         default=lambda self: self.env.company.currency_id,
     )
     payment_ids = fields.Many2many(
@@ -55,7 +55,8 @@ class AccountPaymentReceipt(models.Model):
         " ('payment_type', '=', payment_type),"
         " ('partner_id', 'child_of', partner_id),"
         " ('currency_id', '=', currency_id),"
-        " ('state', 'not in', ('draft', 'canceled', 'rejected'))]",
+        " ('state', 'not in', ('draft', 'canceled', 'rejected')),"
+        " ('payment_receipt_id', '=', False)]",
     )
     payment_count = fields.Integer(compute="_compute_amounts", store=True)
     amount_net = fields.Monetary(

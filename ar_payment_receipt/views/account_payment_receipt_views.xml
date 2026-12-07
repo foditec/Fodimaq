@@ -66,7 +66,7 @@
                     <notebook>
                         <page string="Pagos" name="payments">
                             <field name="payment_ids" readonly="state != 'draft'"
-                                   context="{'default_partner_id': partner_id, 'default_payment_type': payment_type}">
+                                   context="{'default_partner_id': partner_id, 'default_payment_type': payment_type, 'list_view_ref': 'ar_payment_receipt.view_account_payment_list_receipt_select'}">
                                 <list>
                                     <field name="date"/>
                                     <field name="name"/>
