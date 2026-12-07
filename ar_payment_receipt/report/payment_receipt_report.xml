@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_payment_receipt" model="ir.actions.report">
+        <field name="name">Recibo</field>
+        <field name="model">account.payment.receipt</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ar_payment_receipt.report_payment_receipt</field>
+        <field name="report_file">ar_payment_receipt.report_payment_receipt</field>
+        <field name="print_report_name">'%s - %s' % (object._get_report_title().capitalize(), object.name)</field>
+        <field name="binding_model_id" ref="model_account_payment_receipt"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

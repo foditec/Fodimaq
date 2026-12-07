@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_receipt_list" model="ir.ui.view">
+        <field name="name">account.payment.receipt.list</field>
+        <field name="model">account.payment.receipt</field>
+        <field name="arch" type="xml">
+            <list string="Recibos" decoration-muted="state == 'cancel'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="payment_count" string="Pagos" optional="show"/>
+                <field name="amount_net" sum="Total" optional="show"/>
+                <field name="amount_withholding" sum="Total" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'posted'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_account_payment_receipt_form" model="ir.ui.view">
+        <field name="name">account.payment.receipt.form</field>
+        <field name="model">account.payment.receipt</field>
+        <field name="arch" type="xml">
+            <form string="Recibo">
+                <header>
+                    <button name="action_post" string="Confirmar" type="object" class="oe_highlight"
+                            invisible="state != 'draft'" data-hotkey="q"/>
+                    <button name="%(ar_payment_receipt.action_report_payment_receipt)d" string="Imprimir"
+                            type="action" invisible="state != 'posted'" data-hotkey="p"/>
+                    <button name="action_cancel" string="Cancelar" type="object"
+                            invisible="state == 'cancel'" data-hotkey="x"/>
+                    <button name="action_draft" string="Volver a borrador" type="object"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="payment_count" widget="statinfo" string="Pagos"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" invisible="name == '/'"/>
+                            <span invisible="name != '/'">Borrador</span>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="payment_type" readonly="state != 'draft' or payment_ids" force_save="1"/>
+                            <field name="partner_id" readonly="state != 'draft' or payment_ids" force_save="1"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft' or payment_ids" force_save="1"/>
+                            <field name="company_id" invisible="1" force_save="1"/>
+                            <field name="currency_id" invisible="1" force_save="1"/>
+                            <field name="currency_id" groups="base.group_multi_currency"
+                                   readonly="state != 'draft' or payment_ids" force_save="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Pagos" name="payments">
+                            <field name="payment_ids" readonly="state != 'draft'"
+                                   context="{'default_partner_id': partner_id, 'default_payment_type': payment_type, 'list_view_ref': 'ar_payment_receipt.view_account_payment_list_receipt_select'}">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="receipt_invoice_ref"/>
+                                    <field name="journal_id"/>
+                                    <field name="payment_method_line_id"/>
+                                    <field name="memo" optional="show"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_net"/>
+                                <field name="amount_withholding" invisible="not amount_withholding"/>
+                                <field name="amount_other" invisible="not amount_other"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Retenciones" name="withholdings" invisible="not withholding_line_ids">
+                            <field name="withholding_line_ids" readonly="1">
+                                <list create="0" delete="0" edit="0">
+                                    <field name="tax_line_id" string="Impuesto"/>
+                                    <field name="name" string="N° certificado"/>
+                                    <field name="payment_id" string="Pago"/>
+                                    <field name="date" string="Fecha"/>
+                                    <field name="company_currency_id" column_invisible="True"/>
+                                    <field name="tax_base_amount" string="Base imponible"
+                                           widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                                    <field name="receipt_withholding_rate" string="Alícuota %"/>
+                                    <field name="receipt_withholding_amount" string="Importe" sum="Total"
+                                           widget="monetary" options="{'currency_field': 'company_currency_id'}"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Observaciones" name="notes">
+                            <field name="narration" placeholder="Texto que se imprime al pie del recibo"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_account_payment_receipt_search" model="ir.ui.view">
+        <field name="name">account.payment.receipt.search</field>
+        <field name="model">account.payment.receipt</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="payment_ids" string="Pago"/>
+                <filter name="draft" string="Borrador" domain="[('state', '=', 'draft')]"/>
+                <filter name="posted" string="Confirmados" domain="[('state', '=', 'posted')]"/>
+                <filter name="cancel" string="Cancelados" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="date" string="Fecha" date="date"/>
+                <group>
+                    <filter name="group_partner" string="Cliente / Proveedor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_account_payment_receipt_inbound" model="ir.actions.act_window">
+        <field name="name">Recibos</field>
+        <field name="res_model">account.payment.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('payment_type', '=', 'inbound')]</field>
+        <field name="context">{'default_payment_type': 'inbound'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Agrupá varios cobros en un único recibo</p>
+            <p>Desde Contabilidad › Clientes › Pagos, seleccioná los pagos de un mismo cliente y usá
+               Acciones › Agrupar en recibo. También podés crearlo desde acá y agregar los pagos.</p>
+        </field>
+    </record>
+
+    <record id="action_account_payment_receipt_outbound" model="ir.actions.act_window">
+        <field name="name">Órdenes de pago</field>
+        <field name="res_model">account.payment.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('payment_type', '=', 'outbound')]</field>
+        <field name="context">{'default_payment_type': 'outbound'}</field>
+    </record>
+
+    <menuitem id="menu_account_payment_receipt_inbound"
+              name="Recibos"
+              parent="account.menu_finance_receivables"
+              action="action_account_payment_receipt_inbound"
+              sequence="16"/>
+    <menuitem id="menu_account_payment_receipt_outbound"
+              name="Órdenes de pago"
+              parent="account.menu_finance_payables"
+              action="action_account_payment_receipt_outbound"
+              sequence="21"/>
+</odoo>

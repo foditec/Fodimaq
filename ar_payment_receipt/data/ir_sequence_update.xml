@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Numeración correlativa sin huecos (se aplica también al actualizar) -->
+    <function model="ir.sequence" name="write"
+              eval="[[ref('seq_payment_receipt_inbound'), ref('seq_payment_receipt_outbound')], {'implementation': 'no_gap'}]"/>
+</odoo>
